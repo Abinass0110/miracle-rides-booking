@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import heroRoad from "@/assets/hero-road.jpg";
+import roadLoop from "@/assets/road-loop.mp4.asset.json";
 import coachVan from "@/assets/coach-van.jpg";
 import eicherVan from "@/assets/eicher-van.jpg";
 import car from "@/assets/car.jpg";
@@ -151,6 +152,18 @@ function Hero() {
         width={1600}
         height={900}
         className="absolute inset-0 -z-20 h-full w-full object-cover"
+      />
+      <video
+        data-testid="hero-video"
+        src={roadLoop.url}
+        poster={heroRoad}
+        autoPlay
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+        tabIndex={-1}
+        className="absolute inset-0 -z-20 h-full w-full object-cover motion-reduce:hidden"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-hero" />
       <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32 lg:py-40">
