@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Booking rules (vehicle list, validation, WhatsApp message and link) live in `src/lib/booking.ts` with tests in `src/test/booking.test.ts`; UI imports from there. Why: one tested source for what gets sent to the owner.
+- Bookings go to WhatsApp via a `wa.me` link built in the browser; no backend or stored submissions. Why: the owner chose WhatsApp as the destination.
