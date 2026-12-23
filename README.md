@@ -37,11 +37,13 @@ npm run dev
 
 ## Firebase / Firestore
 
-The booking form saves validated submissions to the `bookings` collection before opening WhatsApp. In Firebase project `abinas-66cd9`, create the default Cloud Firestore database, then deploy the included create-only rules:
+The booking form saves validated submissions to the `bookings` collection before opening WhatsApp, and Firebase Analytics is initialized in supported browsers. In Firebase project `travels-4dba3`, create the default Cloud Firestore database, then deploy the included create-only rules:
 
 ```sh
 npx firebase-tools login
-npx firebase-tools deploy --only firestore:rules --project abinas-66cd9
+npx firebase-tools deploy --only firestore:rules --project travels-4dba3
 ```
 
 The rules allow public booking submissions but deny client reads, updates and deletes. Enable Firebase App Check before production to help reduce automated submissions.
+
+Enable **Email/Password** and **Google** under Firebase Console → Authentication → Sign-in method. Add the production website domain under Authentication → Settings → Authorized domains before using Google sign-in in production; add `localhost` there for local testing if it is not already listed.
