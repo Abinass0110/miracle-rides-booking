@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   CalendarDays,
+  LogIn,
   MapPin,
   Menu,
   MessageCircle,
@@ -67,7 +68,6 @@ const NAV = [
   { href: "#vehicles", label: "Vehicles" },
   { href: "#booking", label: "Booking" },
   { href: "#contact", label: "Contact" },
-  { href: "/login", label: "Sign in" },
 ] as const;
 
 const EMPTY: BookingInput = {
@@ -110,6 +110,11 @@ function Header() {
               {item.label}
             </a>
           ))}
+          <Button asChild variant="outline" className="rounded-full px-5">
+            <a href="/login">
+              <LogIn className="h-4 w-4" /> Login
+            </a>
+          </Button>
           <Button asChild className="rounded-full px-5">
             <a href="#booking">Book Now</a>
           </Button>
@@ -136,6 +141,13 @@ function Header() {
               {item.label}
             </a>
           ))}
+          <a
+            href="/login"
+            onClick={() => setOpen(false)}
+            className="block rounded-lg px-3 py-3 text-base font-bold text-primary hover:bg-accent"
+          >
+            Login
+          </a>
         </nav>
       )}
     </header>
