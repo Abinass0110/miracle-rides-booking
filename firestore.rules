@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /bookings/{bookingId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'phone', 'pickup', 'destination', 'date', 'time',
+          'passengers', 'vehicleId', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'phone', 'pickup', 'destination', 'date', 'time',
+          'passengers', 'vehicleId', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^\\+?[0-9][0-9 \\-]{8,16}$')
+        && request.resource.data.pickup is string
+        && request.resource.data.pickup.size() > 0
+        && request.resource.data.pickup.size() <= 120
+        && request.resource.data.destination is string
+        && request.resource.data.destination.size() > 0
+        && request.resource.data.destination.size() <= 120
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string
+        && request.resource.data.time.matches('^[0-9]{2}:[0-9]{2}$')
+        && request.resource.data.passengers is int
+        && request.resource.data.vehicleId is string
+        && (
+          (request.resource.data.vehicleId == 'aaron' && request.resource.data.passengers >= 1 && request.resource.data.passengers <= 22)
+          || (request.resource.data.vehicleId == 'princy' && request.resource.data.passengers >= 1 && request.resource.data.passengers <= 20)
+          || (request.resource.data.vehicleId == 'nk' && request.resource.data.passengers >= 1 && request.resource.data.passengers <= 5)
+          || (request.resource.data.vehicleId == 'gk-lithanya-sri' && request.resource.data.passengers >= 1 && request.resource.data.passengers <= 10)
+        )
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if false;
+    }
+  }
+}

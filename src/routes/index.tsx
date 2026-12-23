@@ -307,6 +307,8 @@ function Booking({
   const [errors, setErrors] = useState<Errors>({});
   const [today, setToday] = useState<string | undefined>(undefined);
   const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const d = new Date();
@@ -324,7 +326,7 @@ function Booking({
     });
   };
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const result = bookingSchema.safeParse(form);
     if (!result.success) {
@@ -346,9 +348,22 @@ function Booking({
       return;
     }
     setErrors({});
+    setSaveError(null);
+    setSentUrl(null);
+    setIsSaving(true);
     const url = buildWhatsAppUrl(buildBookingMessage(result.data));
-    setSentUrl(url);
-    window.open(url, "_blank", "noopener,noreferrer");
+    const whatsappWindow = window.open("about:blank", "_blank");
+    try {
+      const { saveBooking } = await import("@/lib/firebase");
+      await saveBooking(result.data);
+      setSentUrl(url);
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.location.href = url;
+    } catch {
+      if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+      setSaveError("We couldn't save your booking. Please try again; WhatsApp was not opened.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const describe = (id: string, key: keyof BookingInput) =>
@@ -496,13 +511,25 @@ function Booking({
             type="submit"
             size="lg"
             className="mt-7 h-12 w-full rounded-full bg-gradient-primary text-base font-bold shadow-elegant hover:opacity-95"
+            disabled={isSaving}
           >
-            <MessageCircle className="h-5 w-5" /> Send Booking on WhatsApp
+            <MessageCircle className="h-5 w-5" />
+            {isSaving ? "Saving booking..." : "Save & Send on WhatsApp"}
           </Button>
+
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Submitting saves your trip details to our booking database before opening WhatsApp.
+          </p>
+
+          {saveError && (
+            <p role="alert" className="mt-4 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {saveError}
+            </p>
+          )}
 
           {sentUrl && (
             <p role="status" className="mt-4 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
-              WhatsApp should now be open with your booking. If it did not open,{" "}
+              Booking saved. WhatsApp should now be open. If it did not open, {" "}
               <a
                 href={sentUrl}
                 target="_blank"
